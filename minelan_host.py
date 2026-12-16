@@ -937,6 +937,11 @@ class HostMinecraft:
                      "Partida publicada" if primeira else "Heartbeat enviado",
                      payload["nome"], payload["players_online"], payload["players_max"],
                      payload["versao"], payload["tunnel"])
+        elif resp.codigo == 409:
+            # Túnel ainda registrado por outro IP (ex.: seu IP público mudou).
+            # O registro antigo expira sozinho em alguns minutos: tenta de novo logo.
+            log.warning("O site ainda tem este túnel registrado por outro IP. Nova tentativa em 10s.")
+            self.t_hb = agora + 10
         elif resp.tipo == "rejeitado":
             log.error("O site recusou os dados (%s): %s", resp.codigo, resp.mensagem)
             self.t_hb = agora + INTERVALO_HEARTBEAT
